@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maphrody × シーエスラボ 連携提案</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI','Hiragino Sans','Yu Gothic',sans-serif; background:#f4f6fa; color:#1e2a3a; line-height:1.7; font-size:14px; }
+
+/* ===== SETTINGS PANEL ===== */
+.settings-wrap { position:sticky; top:0; z-index:200; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
+.settings-bar {
+  background:#1a3a7a; color:#fff; padding:11px 40px;
+  cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; user-select:none;
+}
+.settings-bar:hover { background:#2a4a9a; }
+.settings-bar .arrow { font-size:12px; color:#90c8ff; }
+.settings-body {
+  display:none; background:#eef3ff; border-bottom:2px solid #3a6ed4; padding:24px 40px 20px;
+}
+.settings-body.open { display:block; }
+.settings-sections { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-bottom:18px; }
+.ss { background:#fff; border:1px solid #c8d8f0; border-radius:10px; padding:16px; }
+.ss-title { font-size:11px; font-weight:700; color:#3a6ed4; letter-spacing:1px; text-transform:uppercase; margin-bottom:12px; }
+.ss label { display:block; margin-bottom:10px; font-size:12px; color:#4a6080; font-weight:600; }
+.ss input {
+  display:block; width:100%; margin-top:3px; padding:7px 10px;
+  border:1px solid #c8d8f0; border-radius:6px; font-size:14px; color:#1e2a3a;
+  background:#f8faff;
+}
+.ss input:focus { outline:none; border-color:#3a6ed4; background:#fff; }
+.recalc-btn {
+  background:#1a3a7a; color:#fff; border:none; padding:11px 28px;
+  border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;
+}
+.recalc-btn:hover { background:#2a5abf; }
+.settings-hint { font-size:11px; color:#6a80a0; margin-top:8px; }
+
+/* ===== HERO ===== */
+.hero { background:linear-gradient(135deg,#1a3a7a 0%,#2a5abf 60%,#1a3a7a 100%); padding:52px 40px 44px; text-align:center; color:#fff; }
+.hero-badge { display:inline-block; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.4); color:#e0eaff; font-size:11px; letter-spacing:2px; padding:4px 16px; border-radius:20px; margin-bottom:18px; }
+.hero h1 { font-size:30px; font-weight:800; margin-bottom:8px; }
+.hero h1 span { color:#90c8ff; }
+.hero-sub { font-size:15px; color:#b8d4f8; margin-bottom:20px; }
+.hero-meta { font-size:12px; color:#7aaade; }
+
+/* ===== KPI BAR ===== */
+.kpi-bar { background:#fff; padding:36px 40px; display:flex; gap:20px; justify-content:center; flex-wrap:wrap; border-bottom:1px solid #e0e8f5; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.kpi-card { background:#f8faff; border:1px solid #d0dcf0; border-radius:14px; padding:24px 32px; text-align:center; flex:1; min-width:180px; max-width:240px; border-top:4px solid #3a6ed4; }
+.kpi-card.gold { border-top-color:#d97706; }
+.kpi-card.green { border-top-color:#059669; }
+.kpi-label { font-size:11px; letter-spacing:1px; color:#6a80a0; margin-bottom:8px; font-weight:600; }
+.kpi-value { font-size:26px; font-weight:800; color:#1e2a3a; line-height:1.2; }
+.kpi-value small { font-size:14px; color:#3a6ed4; font-weight:600; }
+.kpi-card.gold .kpi-value small { color:#d97706; }
+.kpi-card.green .kpi-value small { color:#059669; }
+.kpi-calc { font-size:11px; color:#3a6ed4; background:#eef3ff; border-radius:4px; padding:2px 8px; margin-top:6px; display:inline-block; }
+.kpi-card.gold .kpi-calc { color:#d97706; background:#fef3e2; }
+.kpi-card.green .kpi-calc { color:#059669; background:#ecfdf5; }
+
+/* ===== SECTION ===== */
+.section { max-width:960px; margin:0 auto; padding:52px 36px; }
+.section+.section { padding-top:0; }
+.section-divider { border-top:1px solid #e0e8f0; margin:0 36px; }
+.section-label { font-size:11px; letter-spacing:2px; color:#3a6ed4; font-weight:700; margin-bottom:6px; }
+.section-title { font-size:22px; font-weight:700; color:#1e2a3a; margin-bottom:6px; }
+.section-title span { color:#3a6ed4; }
+.section-note { font-size:12px; color:#3a5a90; margin-bottom:24px; background:#f0f4ff; border-radius:6px; padding:6px 12px; display:inline-block; }
+
+/* ===== CALC BOX ===== */
+.calc-box { background:#f0f4ff; border:1px solid #c0d0f0; border-left:4px solid #3a6ed4; border-radius:0 8px 8px 0; padding:12px 16px; font-size:12px; color:#3a5a90; margin-bottom:18px; line-height:1.9; }
+.calc-box strong { color:#1a3a7a; }
+.info-box { background:#f0f4ff; border-left:4px solid #3a6ed4; border-radius:0 8px 8px 0; padding:14px 18px; font-size:13px; color:#2a4a8a; margin-top:16px; line-height:1.7; }
+.warn-box { background:#fffbeb; border-left:4px solid #d97706; border-radius:0 8px 8px 0; padding:14px 18px; font-size:13px; color:#92400e; margin-top:16px; line-height:1.7; }
+
+/* ===== TECH CARDS ===== */
+.tech-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+@media(max-width:680px){.tech-grid{grid-template-columns:1fr;}}
+.tech-card { background:#fff; border:1px solid #d8e4f4; border-radius:12px; padding:24px 20px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.tech-icon { font-size:28px; margin-bottom:12px; display:block; }
+.tech-card h3 { font-size:15px; font-weight:700; color:#1e2a3a; margin-bottom:6px; }
+.tech-card .spec { font-size:11px; color:#3a6ed4; background:#eef3ff; border-radius:5px; padding:3px 10px; display:inline-block; margin-bottom:10px; font-weight:600; }
+.tech-card p { font-size:13px; color:#4a6080; line-height:1.6; }
+
+/* ===== COMPARE TABLE ===== */
+.compare-table { width:100%; border-collapse:collapse; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.compare-table th { padding:14px 18px; font-size:13px; font-weight:700; text-align:center; }
+.compare-table th:first-child { background:#f0f4f8; color:#4a6080; text-align:left; width:22%; }
+.compare-table th:nth-child(2) { background:#f5f5f5; color:#6a7a90; }
+.compare-table th:nth-child(3) { background:#1a3a7a; color:#fff; }
+.compare-table td { padding:13px 18px; font-size:13px; border-top:1px solid #e8f0f8; vertical-align:middle; }
+.compare-table td:first-child { background:#f8fafc; color:#3a5070; font-weight:600; }
+.compare-table td:nth-child(2) { background:#fff; color:#7a8a9a; text-align:center; }
+.compare-table td:nth-child(3) { background:#f2f6ff; color:#1a3a7a; text-align:center; font-weight:600; }
+.badge-blue { background:#dbeafe; color:#1d4ed8; font-size:11px; padding:2px 8px; border-radius:4px; display:inline-block; font-weight:600; }
+.badge-green { background:#d1fae5; color:#065f46; font-size:11px; padding:2px 8px; border-radius:4px; display:inline-block; font-weight:600; }
+.badge-gray { background:#f1f5f9; color:#64748b; font-size:11px; padding:2px 8px; border-radius:4px; display:inline-block; }
+
+/* ===== SUBSCRIPTION FLOW ===== */
+.flow-wrap { display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap; margin-bottom:16px; }
+.flow-box { background:#fff; border:1.5px solid #c0d0f0; border-radius:12px; padding:16px 20px; text-align:center; min-width:120px; box-shadow:0 2px 6px rgba(0,0,0,0.05); }
+.flow-box .fl-label { font-size:11px; color:#6a80a0; margin-bottom:4px; font-weight:600; }
+.flow-box .fl-value { font-size:18px; font-weight:800; color:#1e2a3a; }
+.flow-box .fl-value small { font-size:12px; color:#3a6ed4; }
+.flow-box .fl-note { font-size:11px; color:#8a9abc; margin-top:3px; }
+.flow-box.hl { border-color:#059669; background:#ecfdf5; }
+.flow-box.hl .fl-value { color:#059669; }
+.flow-arrow { font-size:22px; color:#3a6ed4; padding:0 10px; }
+
+/* ===== RAMP CHART ===== */
+.ramp-chart { background:#fff; border:1px solid #d8e4f4; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.ramp-chart-title { font-size:13px; color:#4a6080; margin-bottom:4px; font-weight:600; }
+.ramp-bars { display:flex; align-items:flex-end; gap:5px; height:120px; margin-top:16px; border-bottom:2px solid #e0e8f0; padding-bottom:4px; }
+.ramp-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.ramp-bar { width:100%; background:linear-gradient(180deg,#3a6ed4 0%,#1a3a8a 100%); border-radius:3px 3px 0 0; min-height:4px; }
+.ramp-bar.full { background:linear-gradient(180deg,#10b981 0%,#065f46 100%); }
+.ramp-bar-label { font-size:9px; color:#8a9abc; white-space:nowrap; }
+.ramp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
+.ramp-stat { background:#f4f8ff; border:1px solid #d0ddf0; border-radius:8px; padding:10px 12px; text-align:center; }
+.ramp-stat.green { background:#ecfdf5; border-color:#a7f3d0; }
+.ramp-stat .rs-label { font-size:11px; color:#6a80a0; margin-bottom:3px; }
+.ramp-stat .rs-val { font-size:15px; font-weight:800; color:#3a6ed4; }
+.ramp-stat.green .rs-val { color:#059669; }
+.ramp-stat .rs-note { font-size:10px; color:#8a9abc; margin-top:2px; }
+
+/* ===== COST STRUCTURE ===== */
+.cost-visual { background:#fff; border:1px solid #d8e4f4; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.cost-bar-track { height:48px; border-radius:8px; overflow:hidden; display:flex; margin-bottom:16px; }
+.cost-seg { display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-shadow:0 1px 2px rgba(0,0,0,0.3); transition:width 0.4s; }
+.cost-legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.cost-legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#4a6080; }
+.cost-legend-dot { width:12px; height:12px; border-radius:3px; flex-shrink:0; }
+.net-box { margin-top:20px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.net-box .nb-label { font-size:13px; color:#065f46; font-weight:700; }
+.net-box .nb-formula { font-size:12px; color:#047857; margin-top:4px; }
+.net-box .nb-value { font-size:30px; font-weight:800; color:#059669; }
+.net-box .nb-value small { font-size:14px; }
+.nb-rate { font-size:12px; color:#059669; background:#d1fae5; padding:3px 10px; border-radius:6px; margin-left:10px; font-weight:700; }
+
+/* ===== GRID 2 ===== */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:22px; }
+@media(max-width:580px){.grid-2{grid-template-columns:1fr;}}
+.g2-card { background:#fff; border:1px solid #d8e4f4; border-radius:12px; padding:22px; box-shadow:0 2px 6px rgba(0,0,0,0.04); }
+.g2-card .g2-head { font-size:12px; color:#6a80a0; font-weight:700; margin-bottom:8px; }
+.g2-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #e8f0f8; }
+.g2-row:last-child { border-bottom:none; }
+.g2-row .g2-k { font-size:12px; color:#6a80a0; }
+.g2-row .g2-v { font-size:14px; font-weight:700; color:#1e2a3a; }
+.g2-row.total .g2-v { color:#059669; font-size:16px; }
+
+/* ===== CONCERN CARDS ===== */
+.concern-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; }
+@media(max-width:580px){.concern-grid{grid-template-columns:1fr;}}
+.concern-card { background:#fff; border:1px solid #d8e4f4; border-radius:12px; padding:20px; box-shadow:0 2px 6px rgba(0,0,0,0.04); }
+.concern-card.answer { border-color:#a7f3d0; background:#f0fdf8; }
+.concern-header { font-size:11px; color:#6a80a0; margin-bottom:6px; font-weight:700; }
+.concern-card.answer .concern-header { color:#059669; }
+.concern-card h3 { font-size:14px; font-weight:700; color:#1e2a3a; margin-bottom:8px; }
+.concern-card p { font-size:13px; color:#4a6080; line-height:1.6; }
+
+/* ===== SALON FLOW ===== */
+.salon-flow { display:flex; gap:0; align-items:stretch; }
+.sf-step { flex:1; background:#fff; border:1px solid #d8e4f4; border-right:none; padding:18px 14px; text-align:center; }
+.sf-step:first-child { border-radius:12px 0 0 12px; }
+.sf-step:last-child { border-right:1px solid #d8e4f4; border-radius:0 12px 12px 0; }
+.sf-num { font-size:11px; color:#3a6ed4; margin-bottom:5px; font-weight:700; }
+.sf-title { font-size:13px; font-weight:700; color:#1e2a3a; margin-bottom:5px; }
+.sf-desc { font-size:11px; color:#6a80a0; line-height:1.5; }
+.sf-step.active { background:#eef3ff; border-color:#3a6ed4; }
+
+/* ===== REVENUE TABLE ===== */
+.rev-table { width:100%; border-collapse:collapse; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+.rev-table th { background:#1a3a7a; color:#c8daff; font-size:12px; font-weight:600; padding:12px 14px; text-align:center; }
+.rev-table th:first-child { text-align:left; }
+.rev-table td { padding:12px 14px; font-size:13px; border-top:1px solid #e8f0f8; text-align:center; background:#fff; vertical-align:top; }
+.rev-table td:first-child { text-align:left; color:#3a5070; font-weight:600; background:#f8fafc; }
+.rev-table tbody tr:nth-child(even) td { background:#f4f8ff; }
+.rev-table tbody tr:nth-child(even) td:first-child { background:#f0f4f8; }
+.rev-table tr.hl-row td { background:#f0fdf8 !important; }
+.rev-table tr.hl-row td:first-child { background:#e8faf2 !important; }
+.num-blue { color:#1d4ed8; font-weight:700; }
+.num-green { color:#065f46; font-weight:700; }
+.num-gold { color:#92400e; font-weight:700; }
+.num-big { font-size:15px; font-weight:800; }
+
+/* ===== BAR CHART ===== */
+.bar-chart { background:#fff; border:1px solid #d8e4f4; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.bcr-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.bcr-label { font-size:12px; color:#4a6080; font-weight:700; min-width:48px; text-align:right; }
+.bcr-bars { flex:1; height:32px; display:flex; border-radius:6px; overflow:hidden; background:#f0f4f8; }
+.bcr-seg { height:100%; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; font-weight:700; white-space:nowrap; overflow:hidden; text-shadow:0 1px 2px rgba(0,0,0,0.3); transition:width 0.4s; }
+.bcr-total { font-size:13px; font-weight:800; color:#1a3a7a; min-width:96px; text-align:right; }
+.chart-legend { display:flex; gap:18px; margin-top:14px; flex-wrap:wrap; }
+.cl-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#4a6080; }
+.cl-dot { width:12px; height:12px; border-radius:3px; }
+
+/* ===== CUMULATIVE ===== */
+.cumulative-wrap { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.cum-card { flex:1; min-width:120px; background:#fff; border:1px solid #d8e4f4; border-radius:12px; padding:14px 16px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.04); }
+.cum-card .cy-label { font-size:11px; color:#6a80a0; margin-bottom:4px; }
+.cum-card .cy-val { font-size:16px; font-weight:800; color:#1e2a3a; }
+.cum-card.big-card { border-color:#d97706; background:#fffbeb; }
+.cum-card.big-card .cy-val { color:#d97706; font-size:22px; }
+
+/* ===== FOOTER ===== */
+.doc-footer { background:#1a3a7a; color:#7aaade; padding:28px 40px; text-align:center; font-size:12px; }
+.doc-footer div+div { margin-top:4px; }
+</style>
+</head>
+<body>
+
+<!-- ===== SETTINGS PANEL ===== -->
+<div class="settings-wrap">
+  <div class="settings-bar" onclick="toggleSettings()">
+    <span>⚙️ 計算パラメータを変更する（数字を変えて「再計算」を押すと全ページ自動更新）</span>
+    <span class="arrow" id="settingsArrow">▼</span>
+  </div>
+  <div class="settings-body" id="settingsBody">
+    <div class="settings-sections">
+      <div class="ss">
+        <div class="ss-title">📦 カートリッジ</div>
+        <label>販売価格（円）<input type="number" id="p_cart_price" value="10000" min="0"></label>
+        <label>容器費用（円）<input type="number" id="p_container" value="1200" min="0"></label>
+        <label>原料費用（円）<input type="number" id="p_material" value="375" min="0"></label>
+        <label>充填工賃（円）<input type="number" id="p_filling" value="300" min="0"></label>
+        <label>ESC手数料率（%）<input type="number" id="p_esc_pct" value="10" min="0" max="100" step="0.1"></label>
+        <label>代理店フィー率（%）<input type="number" id="p_dealer_pct" value="30" min="0" max="100" step="0.1"></label>
+      </div>
+      <div class="ss">
+        <div class="ss-title">🔧 機器・サブスク</div>
+        <label>機器卸価格（円）<input type="number" id="p_machine_price" value="96000" min="0"></label>
+        <label>月額リース（円）<input type="number" id="p_monthly_lease" value="4800" min="0"></label>
+      </div>
+      <div class="ss">
+        <div class="ss-title">🏪 展開規模</div>
+        <label>展開店舗数<input type="number" id="p_stores" value="600" min="1"></label>
+        <label>1店舗あたり台数<input type="number" id="p_mps" value="30" min="1"></label>
+        <label>月次展開台数/店<input type="number" id="p_rollout" value="2" min="1"><span style="font-size:11px;color:#3a6ed4;margin-top:3px;display:block;">← ここを2→3にすると展開が早くなります</span></label>
+        <label>サロン施術本数/店/月<input type="number" id="p_salon" value="10" min="0"></label>
+        <label>ホームケア消費本数/台/月<input type="number" id="p_hkm" value="2" min="1" max="10"><span style="font-size:11px;color:#3a6ed4;margin-top:3px;display:block;">← 1・2・3本で変更可</span></label>
+      </div>
+      <div class="ss">
+        <div class="ss-title">📅 シミュレーション</div>
+        <label>シミュレーション年数<input type="number" id="p_years" value="5" min="1" max="20"></label>
+      </div>
+    </div>
+    <button class="recalc-btn" onclick="recalculate()">🔄 再計算する</button>
+    <span class="settings-hint">　※ Enterキーでも再計算できます</span>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-badge">CONFIDENTIAL — 2026.05.28</div>
+  <h1>Maphrody × <span>シーエスラボ</span> 連携提案</h1>
+  <div class="hero-sub">ジュビラン600店へのサブスク展開と収益設計</div>
+  <div class="hero-meta">提案者：石川 創（AMBホールディングス）　／　株式会社シーエスラボ　代表取締役 林 雅俊 様</div>
+</div>
+
+<!-- ===== KPI BAR ===== -->
+<div class="kpi-bar">
+  <div class="kpi-card gold">
+    <div class="kpi-label" id="kpi_years_label">5年累計収益（AMBグループ）</div>
+    <div class="kpi-value" id="kpi_cumulative">132億4,134万円</div>
+    <div class="kpi-calc">CS Lab充填 ＋ サブスク ＋ カートリッジ 合算</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">フル展開台数</div>
+    <div class="kpi-value"><span id="kpi_full_machines">18,000</span><small>台</small></div>
+    <div class="kpi-calc" id="kpi_full_machines_calc">600店 × 30台 ／ 月2台 × 15ヶ月で達成</div>
+  </div>
+  <div class="kpi-card green">
+    <div class="kpi-label">月間カートリッジ消費（フル稼働）</div>
+    <div class="kpi-value"><span id="kpi_full_carts">42,000</span><small>本/月</small></div>
+    <div class="kpi-calc" id="kpi_full_carts_calc">ホームケア36,000 ＋ サロン施術6,000</div>
+  </div>
+</div>
+
+<!-- ===== SEC 1: HMD技術 ===== -->
+<div class="section">
+  <div class="section-label">Section 01</div>
+  <div class="section-title">HMD（Hollow Microneedle Device）— <span>3つのコア技術</span></div>
+  <div class="section-note">💡 3技術が同時に作用 → 既存EPを超える即効性と浸透率を実現</div>
+  <div class="tech-grid">
+    <div class="tech-card"><span class="tech-icon">💉</span><h3>中空マイクロニードル</h3><div class="spec">0.2mm × 46本 ／ 約400回使用可</div><p>美容液を角質層直下へ物理的に注入。<strong>1分以内に効果発現</strong>する即効性が顧客体験の核。</p></div>
+    <div class="tech-card"><span class="tech-icon">⚡</span><h3>メソポレーション</h3><div class="spec">浸透率：手塗り比 約600倍</div><p>高電圧パルスで皮膚に微細孔を形成し、成分を真皮層まで押し込む。<strong>ニードルとの二重導入で相乗効果</strong>。</p></div>
+    <div class="tech-card"><span class="tech-icon">💪</span><h3>EMS（表情筋刺激）</h3><div class="spec">東大病院 8週間臨床試験で有意改善</div><p>微弱電流で表情筋を刺激。小顔・血流促進・コラーゲン産生の<strong>トリプル効果</strong>を1台で実現。</p></div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 2: EP vs HMD ===== -->
+<div class="section">
+  <div class="section-label">Section 02</div>
+  <div class="section-title">既存エレクトロポレーション（EP）との<span>違い</span></div>
+  <div class="section-note">「うちのサロンにはEPがある。何が違うの？」という疑問への回答</div>
+  <table class="compare-table">
+    <thead><tr><th>比較軸</th><th>既存EP</th><th>HMD（Maphrody）</th></tr></thead>
+    <tbody>
+      <tr><td>導入方式</td><td>電気のみ（単一）</td><td><span class="badge-blue">ニードル（物理）＋ メソポレーション（電気）</span><br><small style="color:#3a6ed4;">二重導入の相乗効果</small></td></tr>
+      <tr><td>浸透率</td><td>約600倍（手塗り比）</td><td><span class="badge-blue">600倍を超える最高レベル</span></td></tr>
+      <tr><td>主な用途</td><td style="color:#7a8a9a;">サロン用が多いが<br><strong>効果の実感が少ない</strong></td><td><span class="badge-green">サロンで説明 → ホームケアへ</span><br><small style="color:#059669;">効果実感が高い</small></td></tr>
+      <tr><td>即効性</td><td style="color:#7a8a9a;">即効性は限定的</td><td><span class="badge-blue">1回で即時の実感（1分以内）</span></td></tr>
+      <tr><td>EMS機能</td><td><span class="badge-gray">なし</span></td><td><span class="badge-green">あり（表情筋・リフトアップ効果）</span></td></tr>
+      <tr><td>カートリッジ</td><td><span class="badge-gray">なし（消耗品なし）</span></td><td><span class="badge-green">あり → 継続収益が発生</span></td></tr>
+    </tbody>
+  </table>
+  <div class="info-box">💡 <strong>ポイント：</strong>HMDはサロンでの使用説明と体験を通じてホームケアへつなぐ設計。<strong>「サロンで実感 → 自宅でも使いたい」</strong>というリピート動線が生まれ、カートリッジの継続購入につながる。</div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 3: サブスク ===== -->
+<div class="section">
+  <div class="section-label">Section 03</div>
+  <div class="section-title">ジュビラン向け <span>サブスクプラン（プランB推奨）</span></div>
+  <div class="section-note">ジュビランは「低価格・高技術」が看板。一括より月額の方が導入ハードルが極めて低い</div>
+  <div class="calc-box" id="calc_sub">
+    <strong>📐 回収期間の根拠</strong><br>
+    機器卸価格 96,000円 ÷ 月額リース 4,800円 = <strong>20ヶ月で原価回収</strong><br>
+    21ヶ月目以降はサブスク月額がそのまま純収益へ積み上がる
+  </div>
+  <div class="flow-wrap">
+    <div class="flow-box"><div class="fl-label">機器 卸価格</div><div class="fl-value" id="flow_machine_price">96,000<small>円/台</small></div></div>
+    <div class="flow-arrow">÷</div>
+    <div class="flow-box"><div class="fl-label">月額リース</div><div class="fl-value" id="flow_monthly_lease">4,800<small>円/月</small></div></div>
+    <div class="flow-arrow">=</div>
+    <div class="flow-box"><div class="fl-label">回収期間</div><div class="fl-value"><span id="flow_recovery">20</span><small>ヶ月</small></div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box hl"><div class="fl-label">加盟店 初期負担</div><div class="fl-value">実質<small>ゼロ</small></div></div>
+  </div>
+  <div class="warn-box">⚠️ ジュビラン側の初期投資負担の軽減策として、<strong>ESCが機器原価の半分を負担する方向で交渉します。</strong>加盟店：実質投資ゼロでサブスク収益が積み上がる構造へ。</div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 4: ランプアップ ===== -->
+<div class="section">
+  <div class="section-label">Section 04</div>
+  <div class="section-title">台数展開 <span>ランプアップ</span>スケジュール</div>
+  <div class="calc-box" id="calc_ramp">
+    <strong>📐 計算根拠</strong><br>
+    600店 × 月2台ずつ導入 → 月ごとに1,200台ずつ増加<br>
+    月nの稼働台数 = 600店 × 2台/月 × n = 1,200n台<br>
+    フル展開達成：1店舗30台 ÷ 2台/月 = <strong>15ヶ月</strong>（月次展開台数/店を変えると自動変わります）
+  </div>
+  <div class="ramp-chart">
+    <div class="ramp-chart-title">稼働台数の推移（青：ランプアップ中 ／ 緑：フル展開固定）</div>
+    <div class="ramp-bars" id="ramp_bars"><!-- JS生成 --></div>
+    <div class="ramp-grid" id="ramp_stats"><!-- JS生成 --></div>
+  </div>
+  <div class="calc-box" id="calc_carts" style="margin-top:20px;">
+    <strong>📐 カートリッジ本数の根拠</strong><br>
+    ホームケア用：30台 × 2本/月 × 600店 = 36,000本/月<br>
+    サロン施術用：10本/月 × 600店 = 6,000本/月（全店舗が月1から参加）<br>
+    合計：<strong>42,000本/月</strong>（フル稼働時）
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 5: カートリッジ原価 ===== -->
+<div class="section">
+  <div class="section-label">Section 05</div>
+  <div class="section-title">カートリッジ <span>原価構造と収益設計</span></div>
+  <div class="cost-visual">
+    <div style="font-size:13px;color:#4a6080;margin-bottom:16px;">販売価格 <strong id="cost_price_label" style="font-size:22px;color:#1e2a3a;">10,000円</strong> の内訳</div>
+    <div class="cost-bar-track">
+      <div class="cost-seg" id="cost_seg_container" style="background:#3b82f6;width:12%;">容器 1,200</div>
+      <div class="cost-seg" id="cost_seg_material" style="background:#6366f1;width:3.75%;">原料</div>
+      <div class="cost-seg" id="cost_seg_filling" style="background:#8b5cf6;width:3%;">充填</div>
+      <div class="cost-seg" id="cost_seg_esc" style="background:#f59e0b;width:10%;">ESC 10%</div>
+      <div class="cost-seg" id="cost_seg_dealer" style="background:#ef4444;width:30%;">代理店 30%</div>
+      <div class="cost-seg" id="cost_seg_net" style="background:#10b981;width:41.25%;">純利益 4,125円（41%）</div>
+    </div>
+    <div class="cost-legend" id="cost_legend">
+      <div class="cost-legend-item"><div class="cost-legend-dot" style="background:#3b82f6;"></div><span id="leg_container">容器 1,200円</span></div>
+      <div class="cost-legend-item"><div class="cost-legend-dot" style="background:#6366f1;"></div><span id="leg_material">原料 375円</span></div>
+      <div class="cost-legend-item"><div class="cost-legend-dot" style="background:#8b5cf6;"></div><span id="leg_filling">充填工賃（CS Lab）300円</span></div>
+      <div class="cost-legend-item"><div class="cost-legend-dot" style="background:#f59e0b;"></div><span id="leg_esc">ESC手数料 1,000円（10%）</span></div>
+      <div class="cost-legend-item"><div class="cost-legend-dot" style="background:#ef4444;"></div><span id="leg_dealer">代理店手数料 3,000円（30%）</span></div>
+    </div>
+    <div class="net-box">
+      <div>
+        <div class="nb-label">AMBグループ 純利益（1本あたり）</div>
+        <div class="nb-formula" id="net_formula">10,000 − 1,875（原価）− 1,000（ESC10%）− 3,000（代理店30%）= <strong>4,125円</strong></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="nb-value"><span id="cart_net_value">4,125</span><small>円/本</small></div>
+        <div class="nb-rate"><span id="cart_gross_pct">41</span>%</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="g2-card">
+      <div class="g2-head">シーエスラボ 充填工賃収益</div>
+      <div class="calc-box" style="margin:0 0 12px;font-size:11px;" id="calc_cs_lab">📐 300円/本 × 42,000本（フル） = 1,260万円/月 → 年1億5,120万円</div>
+      <div class="g2-row"><span class="g2-k">月次（フル稼働）</span><span class="g2-v num-blue" id="cs_monthly">1,260万円</span></div>
+      <div class="g2-row total"><span class="g2-k">年次換算</span><span class="g2-v" id="cs_annual">1億5,120万円</span></div>
+    </div>
+    <div class="g2-card">
+      <div class="g2-head">ジュビラン カートリッジ（フル稼働）</div>
+      <div class="calc-box" style="margin:0 0 12px;font-size:11px;" id="calc_jub_carts">📐 ホームケア：30台×2本×600店 / サロン：10本×600店</div>
+      <div class="g2-row"><span class="g2-k" id="jub_home_label">ホームケア（30台×2本×600店）</span><span class="g2-v num-blue" id="jub_home">36,000本</span></div>
+      <div class="g2-row"><span class="g2-k" id="jub_salon_label">サロン施術（10本×600店）</span><span class="g2-v num-blue" id="jub_salon">6,000本</span></div>
+      <div class="g2-row total"><span class="g2-k">合計</span><span class="g2-v" id="jub_total">42,000本/月</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 6: 来店懸念 ===== -->
+<div class="section">
+  <div class="section-label">Section 06</div>
+  <div class="section-title">「サロンに<span>来なくなる懸念</span>」への回答</div>
+  <div class="concern-grid">
+    <div class="concern-card"><div class="concern-header">❓ よくある懸念</div><h3>ホームケア機器を渡したら来店しなくなる？</h3><p>自宅でケアできるようになると来店頻度が落ち、施術売上が減少するリスク。</p></div>
+    <div class="concern-card answer"><div class="concern-header">✅ 回答</div><h3>来店が減っても、カートリッジで収益が積み上がる</h3><p>カートリッジは消耗品。来店しなくても<strong>必ず再購入が発生</strong>する。「来なくても収益が上がる」仕組みへ転換。</p></div>
+  </div>
+  <div style="background:#fff;border:1px solid #d8e4f4;border-radius:12px;padding:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+    <div style="background:#f0f4ff;border:1px solid #c0d0f0;border-radius:8px;padding:10px 14px;font-size:13px;color:#3a5070;">来店回数が減る</div>
+    <div style="color:#3a6ed4;font-size:22px;">→</div>
+    <div style="background:#f0f4ff;border:1px solid #c0d0f0;border-radius:8px;padding:10px 14px;font-size:13px;color:#3a5070;">カートリッジは消耗品<br><strong style="color:#3a6ed4;">必ず再購入が発生</strong></div>
+    <div style="color:#3a6ed4;font-size:22px;">→</div>
+    <div style="background:#f0f4ff;border:1px solid #c0d0f0;border-radius:8px;padding:10px 14px;font-size:13px;color:#3a5070;">ホームケア用として継続購入</div>
+    <div style="color:#059669;font-size:22px;">→</div>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:10px 14px;font-size:13px;color:#065f46;font-weight:700;">「来なくても収益が上がる」<br>仕組みへ転換</div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 7: サロンフロー ===== -->
+<div class="section">
+  <div class="section-label">Section 07</div>
+  <div class="section-title">サロンでの<span>説明・施術フロー</span></div>
+  <div class="salon-flow">
+    <div class="sf-step"><div class="sf-num">STEP 1</div><div class="sf-title">カウンセリング</div><div class="sf-desc">スタッフが肌状態確認。カートリッジ（Core / Lumina / Vita / Genesis）を選定</div></div>
+    <div class="sf-step active"><div class="sf-num">STEP 2</div><div class="sf-title">25分施術</div><div class="sf-desc">サロンでHMD使用。1分以内の即効性で顧客が効果を実感する</div></div>
+    <div class="sf-step"><div class="sf-num">STEP 3</div><div class="sf-title">ホームケア提案</div><div class="sf-desc">「自宅でも同じ効果を」と継続カートリッジを提案。購買動線へ</div></div>
+    <div class="sf-step"><div class="sf-num">STEP 4</div><div class="sf-title">継続収益</div><div class="sf-desc">毎月カートリッジが消費される。来店に依存しない安定収益が積み上がる</div></div>
+  </div>
+  <div class="info-box">💡 <strong>体感させることが最大の営業ツール。</strong>1回の施術で感じる即効性が購買決定につながる。HMDはサロンで説明・体験し、ホームケアへつなぐ設計。</div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 8: 月次収益 ===== -->
+<div class="section">
+  <div class="section-label">Section 08</div>
+  <div class="section-title">月次収益推移（<span>代理店フィー控除後</span>）</div>
+  <div class="calc-box" id="calc_monthly">
+    <strong>📐 月次収益の計算根拠</strong><br>
+    サブスク純収益 = 月額リース4,800円 × (1−30%) × 稼働台数 = <strong>3,360円/台/月 × 稼働台数</strong><br>
+    カートリッジ純収益 = 純利益4,125円/本 × 本数<br>
+    月間カートリッジ = 稼働台数×2本（HK）＋ 店舗数×10本（サロン）
+  </div>
+  <table class="rev-table">
+    <thead>
+      <tr>
+        <th>時点</th>
+        <th>稼働台数<br><small>（計算根拠）</small></th>
+        <th>サブスク純収益/月<br><small>3,360円×台数</small></th>
+        <th>カートリッジ/月<br><small>（HK+サロン）</small></th>
+        <th>カートリッジ純収益/月<br><small>4,125円×本数</small></th>
+      </tr>
+    </thead>
+    <tbody id="rev_table_body"><!-- JS生成 --></tbody>
+  </table>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ===== SEC 9: 5年収益 ===== -->
+<div class="section">
+  <div class="section-label">Section 09</div>
+  <div class="section-title">AMBグループ <span id="sec9_title">5年間</span>収益シミュレーション</div>
+  <div class="calc-box" id="calc_annual">
+    <strong>📐 年次収益の計算根拠</strong><br>
+    1年目：月1〜12のランプアップ期を月次で積み上げ集計<br>
+    フル展開後：18,000台×3,360円×12ヶ月 = 7億2,576万円（サブスク）<br>
+    　　　　　　42,000本×4,125円×12ヶ月 = 20億7,900万円（カートリッジ）
+  </div>
+  <div class="bar-chart">
+    <div style="font-size:13px;color:#4a6080;font-weight:600;margin-bottom:16px;">年次収益の積み上げ</div>
+    <div id="bar_chart_rows"><!-- JS生成 --></div>
+    <div class="chart-legend">
+      <div class="cl-item"><div class="cl-dot" style="background:#6366f1;"></div>CS Lab 充填工賃（円/本）</div>
+      <div class="cl-item"><div class="cl-dot" style="background:#3b82f6;"></div>サブスク収益（円/台/月）</div>
+      <div class="cl-item"><div class="cl-dot" style="background:#60a5fa;"></div>カートリッジ収益（円/本）</div>
+    </div>
+  </div>
+  <div style="margin-top:24px;">
+    <table class="rev-table">
+      <thead>
+        <tr>
+          <th>期間</th>
+          <th>CS Lab 充填工賃<br><small id="th_filling">300円/本</small></th>
+          <th>サブスク（ジュビラン）<br><small id="th_sub">3,360円/台/月</small></th>
+          <th>カートリッジ（ジュビラン）<br><small id="th_cart">4,125円/本</small></th>
+          <th>AMB年次合計</th>
+          <th>AMB累計合計</th>
+        </tr>
+      </thead>
+      <tbody id="year_table_body"><!-- JS生成 --></tbody>
+    </table>
+  </div>
+  <div class="cumulative-wrap" id="cum_cards"><!-- JS生成 --></div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="doc-footer">
+  <div>社外秘・取扱注意　／　Maphrody × シーエスラボ 連携提案　2026年5月28日</div>
+  <div>提案者：石川 創（AMBホールディングス）</div>
+</div>
+
+<script>
+/* ===== HELPERS ===== */
+function N(n) { return Math.round(n).toLocaleString('ja-JP'); }
+function man(n) { return N(Math.round(n / 10000)) + '万円'; }
+function okuMan(n) {
+  n = Math.round(n);
+  if (n < 10000) return N(n) + '円';
+  if (n < 100000000) return man(n);
+  const o = Math.floor(n / 100000000);
+  const m = Math.round((n - o * 100000000) / 10000);
+  if (m === 0) return N(o) + '億円';
+  return N(o) + '億' + N(m) + '万円';
+}
+function set(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+function setHTML(id, v) { const e = document.getElementById(id); if (e) e.innerHTML = v; }
+function setPct(id, pct) {
+  const e = document.getElementById(id);
+  if (e) e.style.width = Math.max(0, pct).toFixed(2) + '%';
+}
+
+/* ===== PARAMS ===== */
+function getP() {
+  return {
+    cp:   +document.getElementById('p_cart_price').value || 10000,
+    con:  +document.getElementById('p_container').value  || 0,
+    mat:  +document.getElementById('p_material').value   || 0,
+    fil:  +document.getElementById('p_filling').value    || 0,
+    esc:  +document.getElementById('p_esc_pct').value    || 0,
+    dlr:  +document.getElementById('p_dealer_pct').value || 0,
+    mp:   +document.getElementById('p_machine_price').value || 0,
+    ml:   +document.getElementById('p_monthly_lease').value || 0,
+    st:   +document.getElementById('p_stores').value     || 1,
+    mps:  +document.getElementById('p_mps').value        || 1,
+    ro:   +document.getElementById('p_rollout').value    || 1,
+    sal:  +document.getElementById('p_salon').value      || 0,
+    hkm:  +document.getElementById('p_hkm').value        || 2,
+    yrs:  +document.getElementById('p_years').value      || 5
+  };
+}
+
+/* ===== CORE CALC ===== */
+function recalculate() {
+  const P = getP();
+
+  // -- Cartridge --
+  const escFee   = P.cp * P.esc / 100;
+  const dlrFee   = P.cp * P.dlr / 100;
+  const rawCost  = P.con + P.mat + P.fil;
+  const cartNet  = P.cp - rawCost - escFee - dlrFee;
+  const grossPct = cartNet / P.cp * 100;
+
+  // -- Subscription --
+  const recoveryMonths = P.mp > 0 && P.ml > 0 ? P.mp / P.ml : 0;
+  const subNet = P.ml * (1 - P.dlr / 100);
+
+  // -- Deployment --
+  const rampM    = Math.ceil(P.mps / P.ro);
+  const fullM    = P.st * P.mps;
+  const fullHK   = fullM * P.hkm;
+  const fullSal  = P.st * P.sal;
+  const fullC    = fullHK + fullSal;
+
+  function md(m) {
+    const machines = m <= rampM ? P.st * P.ro * m : fullM;
+    const carts = machines * P.hkm + P.st * P.sal;
+    return { machines, carts, sub: machines * subNet, cart: carts * cartNet, cs: carts * P.fil };
+  }
+
+  // -- Years --
+  const years = [];
+  let cum = 0;
+  for (let y = 1; y <= P.yrs; y++) {
+    let sub = 0, cart = 0, cs = 0;
+    for (let m = (y-1)*12+1; m <= y*12; m++) {
+      const d = md(m); sub += d.sub; cart += d.cart; cs += d.cs;
+    }
+    cum += sub + cart + cs;
+    years.push({ y, sub, cart, cs, total: sub+cart+cs, cum });
+  }
+
+  // ===== UPDATE DOM =====
+
+  // KPI
+  set('kpi_years_label', `${P.yrs}年累計収益（AMBグループ）`);
+  set('kpi_cumulative', okuMan(years[years.length-1].cum));
+  set('kpi_full_machines', N(fullM));
+  set('kpi_full_machines_calc', `${N(P.st)}店 × ${N(P.mps)}台 ／ 月${P.ro}台 × ${rampM}ヶ月で達成`);
+  set('kpi_full_carts', N(fullC));
+  set('kpi_full_carts_calc', `HK ${N(fullHK)}（台×${P.hkm}本）＋ サロン${N(fullSal)}`);
+
+  // Sec3: Subscription
+  setHTML('calc_sub', `<strong>📐 回収期間の根拠</strong><br>
+    機器卸価格 ${N(P.mp)}円 ÷ 月額リース ${N(P.ml)}円 = <strong>${Math.round(recoveryMonths*10)/10}ヶ月で原価回収</strong><br>
+    ${Math.ceil(recoveryMonths)+1}ヶ月目以降はサブスク月額がそのまま純収益へ積み上がる`);
+  setHTML('flow_machine_price', `${N(P.mp)}<small>円/台</small>`);
+  setHTML('flow_monthly_lease', `${N(P.ml)}<small>円/月</small>`);
+  set('flow_recovery', Math.round(recoveryMonths * 10) / 10);
+
+  // Sec4: Ramp calc box
+  setHTML('calc_ramp', `<strong>📐 計算根拠</strong><br>
+    ${N(P.st)}店 × 月${P.ro}台ずつ導入 → 月ごとに${N(P.st*P.ro)}台ずつ増加<br>
+    月nの稼働台数 = ${N(P.st)}店 × ${P.ro}台/月 × n = ${N(P.st*P.ro)}n台<br>
+    フル展開達成：1店舗${P.mps}台 ÷ ${P.ro}台/月 = <strong>${rampM}ヶ月</strong>`);
+
+  setHTML('calc_carts', `<strong>📐 カートリッジ本数の根拠</strong><br>
+    ホームケア用：${P.mps}台 × <strong>${P.hkm}本</strong>/月/台 × ${N(P.st)}店 = ${N(fullHK)}本/月<br>
+    サロン施術用：${P.sal}本/月 × ${N(P.st)}店 = ${N(fullSal)}本/月（全店舗が月1から参加）<br>
+    合計：<strong>${N(fullC)}本/月</strong>（フル稼働時）`);
+
+  // Ramp bar chart
+  const barsEl = document.getElementById('ramp_bars');
+  if (barsEl) {
+    let html = '';
+    const step = Math.max(1, Math.ceil(rampM / 14));
+    const show = [];
+    for (let m = step; m <= rampM; m += step) show.push(m);
+    if (!show.includes(rampM)) show.push(rampM);
+    show.push(rampM + 1);
+    show.forEach(m => {
+      const isFix = m > rampM;
+      const h = isFix ? 100 : Math.round(m / rampM * 100);
+      const lbl = isFix ? '固定' : `月${m}`;
+      html += `<div class="ramp-bar-wrap"><div class="ramp-bar${isFix?' full':''}" style="height:${h}%"></div><div class="ramp-bar-label">${lbl}</div></div>`;
+    });
+    barsEl.innerHTML = html;
+  }
+
+  // Ramp stats
+  const statsEl = document.getElementById('ramp_stats');
+  if (statsEl) {
+    const pts = [1, Math.ceil(rampM*0.4), Math.ceil(rampM*0.8), rampM];
+    const unique = [...new Set(pts)];
+    let html = '';
+    unique.forEach((m, i) => {
+      const d = md(m);
+      const isFull = i === unique.length - 1;
+      const accPer = P.ro * m;
+      html += `<div class="ramp-stat${isFull?' green':''}">
+        <div class="rs-label">${isFull?`月${m}（フル）`:`月${m}`}</div>
+        <div class="rs-val">${N(d.machines)}台</div>
+        <div class="rs-note">${N(P.st)}店×${Math.min(accPer,P.mps)}台</div>
+      </div>`;
+    });
+    statsEl.innerHTML = html;
+  }
+
+  // Sec5: Cost bar
+  setPct('cost_seg_container', P.con/P.cp*100);
+  setPct('cost_seg_material',  P.mat/P.cp*100);
+  setPct('cost_seg_filling',   P.fil/P.cp*100);
+  setPct('cost_seg_esc',       escFee/P.cp*100);
+  setPct('cost_seg_dealer',    dlrFee/P.cp*100);
+  setPct('cost_seg_net',       Math.max(0, cartNet/P.cp*100));
+
+  const netEl = document.getElementById('cost_seg_net');
+  if (netEl) netEl.textContent = cartNet > 0 ? `純利益 ${N(Math.round(cartNet))}円（${Math.round(cartNet/P.cp*100)}%）` : '赤字';
+
+  set('cost_price_label', `${N(P.cp)}円`);
+  set('leg_container', `容器 ${N(P.con)}円`);
+  set('leg_material',  `原料 ${N(P.mat)}円`);
+  set('leg_filling',   `充填工賃（CS Lab）${N(P.fil)}円`);
+  set('leg_esc',       `ESC手数料 ${N(Math.round(escFee))}円（${P.esc}%）`);
+  set('leg_dealer',    `代理店手数料 ${N(Math.round(dlrFee))}円（${P.dlr}%）`);
+
+  set('cart_net_value', N(Math.round(cartNet)));
+  set('cart_gross_pct', Math.round(grossPct));
+
+  setHTML('net_formula', `${N(P.cp)} − ${N(rawCost)}（原価）− ${N(Math.round(escFee))}（ESC${P.esc}%）− ${N(Math.round(dlrFee))}（代理店${P.dlr}%）= <strong>${N(Math.round(cartNet))}円</strong>`);
+
+  // CS Lab
+  const csMonFull = fullC * P.fil;
+  setHTML('calc_cs_lab', `📐 ${N(P.fil)}円/本 × ${N(fullC)}本（フル）= ${man(csMonFull)}/月 → 年${man(csMonFull*12)}`);
+  set('cs_monthly', man(csMonFull));
+  set('cs_annual',  man(csMonFull * 12));
+
+  // Jubiran carts
+  setHTML('calc_jub_carts', `📐 ホームケア：${P.mps}台×<strong>${P.hkm}本</strong>×${N(P.st)}店 / サロン：${P.sal}本×${N(P.st)}店`);
+  set('jub_home_label', `ホームケア（${P.mps}台×${P.hkm}本×${N(P.st)}店）`);
+  set('jub_salon_label',`サロン施術（${P.sal}本×${N(P.st)}店）`);
+  set('jub_home',  `${N(fullHK)}本`);
+  set('jub_salon', `${N(fullSal)}本`);
+  set('jub_total', `${N(fullC)}本/月`);
+
+  // Sec8: Monthly revenue table calc box
+  setHTML('calc_monthly', `<strong>📐 月次収益の計算根拠</strong><br>
+    サブスク純収益 = ${N(P.ml)}円 × (1−${P.dlr}%) × 稼働台数 = <strong>${N(Math.round(subNet))}円/台/月 × 稼働台数</strong><br>
+    カートリッジ純収益 = ${N(Math.round(cartNet))}円/本 × 本数<br>
+    月間カートリッジ = 稼働台数×${P.hkm}本（HK）＋ ${N(P.st)}店×${P.sal}本（サロン）`);
+
+  // Revenue table rows
+  const revEl = document.getElementById('rev_table_body');
+  if (revEl) {
+    const pts = [1];
+    if (rampM >= 4) pts.push(Math.ceil(rampM * 0.4));
+    if (rampM >= 8) pts.push(Math.ceil(rampM * 0.8));
+    pts.push(rampM);
+    pts.push(rampM + 1);
+    const upts = [...new Set(pts)];
+
+    let html = '';
+    upts.forEach((m, i) => {
+      const d = md(m);
+      const isFull  = m === rampM;
+      const isFixed = m > rampM;
+      const accPer  = Math.min(P.ro * m, P.mps);
+      const isHl = isFull ? ' class="hl-row"' : '';
+      const numCls = (isFull || isFixed) ? 'num-green' : 'num-blue';
+      let label = `月${m}`;
+      if (m === 1) label += '（導入開始）';
+      if (isFull) label = `🎯 月${m}（フル展開）`;
+      if (isFixed) label = `月${rampM+1}以降（固定）`;
+      html += `<tr${isHl}>
+        <td>${label}</td>
+        <td>${N(d.machines)}台<br><small style="color:#6a80a0;">${isFixed?'固定':N(P.st)+'店×'+accPer+'台'}</small></td>
+        <td class="${numCls}">${man(d.sub)}<br><small style="font-weight:400;color:#6a80a0;">${N(Math.round(subNet))}×${N(d.machines)}</small></td>
+        <td>${N(d.carts)}本<br><small style="color:#6a80a0;">${N(d.carts - P.st*P.sal)}HK(×${P.hkm})+${N(P.st*P.sal)}サロン</small></td>
+        <td class="${numCls}">${man(d.cart)}<br><small style="font-weight:400;color:#6a80a0;">${N(Math.round(cartNet))}×${N(d.carts)}</small></td>
+      </tr>`;
+    });
+    revEl.innerHTML = html;
+  }
+
+  // Year table header units
+  set('th_filling', `${N(P.fil)}円/本`);
+  set('th_sub',     `${N(Math.round(subNet))}円/台/月`);
+  set('th_cart',    `${N(Math.round(cartNet))}円/本`);
+
+  // Sec9: Annual calc box
+  setHTML('calc_annual', `<strong>📐 年次収益の計算根拠</strong><br>
+    1年目：月1〜12のランプアップ期を月次で積み上げ集計<br>
+    フル展開後：${N(fullM)}台×${N(Math.round(subNet))}円×12ヶ月 = ${man(fullM*subNet*12)}（サブスク）<br>
+    　　　　　　${N(fullC)}本×${N(Math.round(cartNet))}円×12ヶ月 = ${man(fullC*cartNet*12)}（カートリッジ）`);
+  set('sec9_title', `${P.yrs}年間`);
+
+  const maxAnn = Math.max(...years.map(y => y.total), 1);
+
+  // Bar chart
+  const barEl = document.getElementById('bar_chart_rows');
+  if (barEl) {
+    let html = '';
+    years.forEach(yr => {
+      const csPct  = yr.cs   / maxAnn * 100;
+      const subPct = yr.sub  / maxAnn * 100;
+      const caPct  = yr.cart / maxAnn * 100;
+      const isLast = yr.y === P.yrs;
+      html += `<div class="bcr-row">
+        <div class="bcr-label">${yr.y}年目</div>
+        <div class="bcr-bars">
+          <div class="bcr-seg" style="background:#6366f1;width:${csPct.toFixed(1)}%;">${csPct>3?man(yr.cs):''}</div>
+          <div class="bcr-seg" style="background:#3b82f6;width:${subPct.toFixed(1)}%;">${subPct>5?man(yr.sub):''}</div>
+          <div class="bcr-seg" style="background:${isLast?'#10b981':'#60a5fa'};width:${caPct.toFixed(1)}%;">${caPct>8?man(yr.cart):''}</div>
+        </div>
+        <div class="bcr-total" style="${isLast?'color:#059669;':''}">${man(yr.total)}</div>
+      </div>`;
+    });
+    barEl.innerHTML = html;
+  }
+
+  // Year table
+  const ytEl = document.getElementById('year_table_body');
+  if (ytEl) {
+    let html = '';
+    years.forEach(yr => {
+      const isLast = yr.y === P.yrs;
+      html += `<tr${isLast?' class="hl-row"':''}>
+        <td>${yr.y}年目</td>
+        <td>${man(yr.cs)}</td>
+        <td class="num-${isLast?'green':'blue'}">${man(yr.sub)}</td>
+        <td class="num-${isLast?'green':'blue'}">${man(yr.cart)}</td>
+        <td class="num-gold">${man(yr.total)}</td>
+        <td class="${isLast?'num-gold num-big':'num-blue'}">${man(yr.cum)}</td>
+      </tr>`;
+    });
+    ytEl.innerHTML = html;
+  }
+
+  // Cumulative cards
+  const cumEl = document.getElementById('cum_cards');
+  if (cumEl) {
+    let html = '';
+    years.forEach(yr => {
+      const isLast = yr.y === P.yrs;
+      html += `<div class="cum-card${isLast?' big-card':''}">
+        <div class="cy-label">${yr.y}年目 累計</div>
+        <div class="cy-val">${okuMan(yr.cum)}</div>
+      </div>`;
+    });
+    cumEl.innerHTML = html;
+  }
+}
+
+function toggleSettings() {
+  const body  = document.getElementById('settingsBody');
+  const arrow = document.getElementById('settingsArrow');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    arrow.textContent = '▼';
+  } else {
+    body.classList.add('open');
+    arrow.textContent = '▲';
+  }
+}
+
+// Enterキーで再計算
+document.querySelectorAll('.ss input').forEach(inp => {
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') recalculate(); });
+});
+
+// 初回実行
+recalculate();
+</script>
+</body>
+</html>
